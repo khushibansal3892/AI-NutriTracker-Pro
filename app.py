@@ -294,17 +294,22 @@ with tab2:
 with tab3:
     st.subheader("Export Daily Report")
     if st.button("Generate PDF Report"):
-        pdf_bytes = utils.generate_pdf_report(
-            st.session_state.username, date_str, logs_df,
-            {"tot_cal": tot_cal, "tot_prot": tot_prot, "tot_carb": tot_carb, "tot_fat": tot_fat, "water": water_glasses},
-            {"t_cal": t_cal, "t_prot": t_prot, "t_carb": t_carb, "t_fat": t_fat}
-        )
-        st.download_button(
-            label="📥 Download PDF",
-            data=pdf_bytes,
-            file_name=f"NutriTracker_Report_{date_str}.pdf",
-            mime="application/pdf"
-        )
+        try:
+            pdf_bytes = utils.generate_pdf_report(
+                st.session_state.username, 
+                date_str, 
+                logs_df,
+                {"tot_cal": tot_cal, "tot_prot": tot_prot, "tot_carb": tot_carb, "tot_fat": tot_fat, "water": water_glasses},
+                {"t_cal": t_cal, "t_prot": t_prot, "t_carb": t_carb, "t_fat": t_fat}
+            )
+            st.download_button(
+                label="📥 Download PDF",
+                data=pdf_bytes,
+                file_name=f"NutriTracker_Report_{date_str}.pdf",
+                mime="application/pdf"
+            )
+        except Exception as e:
+            st.error(f"Error generating PDF: {e}")
 
 # TAB 4: AI Nutritionist
 with tab4:
