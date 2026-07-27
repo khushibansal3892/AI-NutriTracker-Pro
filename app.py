@@ -12,83 +12,118 @@ import groq_helper as ai
 db.init_db()
 
 # Streamlit Page Config
-#st.set_page_config(page_title=config.PAGE_TITLE, page_icon=config.PAGE_ICON, layout="wide")
-st.set_page_config(
-    page_title=config.PAGE_TITLE,
-    page_icon=config.PAGE_ICON,
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
+st.set_page_config(page_title=config.PAGE_TITLE, page_icon=config.PAGE_ICON, layout="wide")
 
-# Custom Styling
+# Custom Styling - Updated for better visibility
 st.markdown("""
 <style>
-
-/* Background */
-.stApp{
-    background:#0f172a !important;
-}
-
-.main{
-    background:#0f172a !important;
-}
-
-/* Sidebar */
-section[data-testid="stSidebar"]{
-    background:#1e293b !important;
-}
-
-/* Text */
-h1,h2,h3,h4,h5,h6,p,span,label{
-    color:#f8fafc !important;
-}
-
-/* Buttons */
-.stButton>button{
-    background:#2563eb !important;
-    color:white !important;
-    border:none !important;
-    border-radius:8px;
-}
-
-/* Input boxes */
-.stTextInput input,
-.stNumberInput input,
-.stTextArea textarea{
-    background:#1e293b !important;
-    color:white !important;
-}
-
-/* Selectbox */
-.stSelectbox div[data-baseweb="select"]{
-    background:#1e293b !important;
-    color:white !important;
-}
-
-/* Metrics */
-div[data-testid="stMetric"]{
-    background:#1e293b !important;
-    border:1px solid #334155 !important;
-    border-radius:12px;
-}
-
-div[data-testid="stMetricLabel"]{
-    color:#94a3b8 !important;
-}
-
-div[data-testid="stMetricValue"]{
-    color:#38bdf8 !important;
-}
-
-button[data-baseweb="tab"]{
-    color:#94a3b8 !important;
-}
-
-button[aria-selected="true"]{
-    color:#38bdf8 !important;
-    border-bottom:2px solid #38bdf8 !important;
-}
-
+    .stApp { background-color: #0f172a; color: #f8fafc; }
+    section[data-testid="stSidebar"] { background-color: #1e293b; border-right: 1px solid #334155; }
+    
+    /* Metric cards - improved contrast */
+    div[data-testid="stMetric"] { 
+        background: #1e293b; 
+        border: 1px solid #334155; 
+        padding: 12px; 
+        border-radius: 12px; 
+    }
+    
+    /* Metric labels - made white for better visibility */
+    div[data-testid="stMetricLabel"] { 
+        font-size: 0.85rem !important; 
+        color: #e2e8f0 !important;  /* Changed from #94a3b8 to light white */
+        font-weight: 600; 
+    }
+    
+    /* Metric values - brighter blue */
+    div[data-testid="stMetricValue"] { 
+        font-size: 1.15rem !important; 
+        font-weight: 700; 
+        color: #60a5fa !important;  /* Changed from #38bdf8 to brighter blue */
+    }
+    
+    div[data-testid="stMetricDelta"] { 
+        font-size: 0.75rem !important; 
+    }
+    
+    /* Tabs - improved visibility */
+    button[data-baseweb="tab"] { 
+        font-size: 0.95rem; 
+        font-weight: 600; 
+        color: #94a3b8; 
+    }
+    button[aria-selected="true"] { 
+        color: #60a5fa !important;  /* Brighter blue for active tab */
+        border-bottom: 2px solid #60a5fa !important; 
+    }
+    
+    /* Buttons */
+    div.stButton > button { 
+        border-radius: 8px; 
+        font-weight: 600; 
+    }
+    
+    /* Text inputs and labels - improved contrast */
+    .stTextInput label, .stTextArea label, .stSelectbox label, .stNumberInput label {
+        color: #e2e8f0 !important;  /* White text for labels */
+        font-weight: 500 !important;
+    }
+    
+    .stTextInput input, .stTextArea textarea, .stSelectbox select, .stNumberInput input {
+        background-color: #1e293b !important;
+        color: #f8fafc !important;
+        border: 1px solid #334155 !important;
+    }
+    
+    .stTextInput input:focus, .stTextArea textarea:focus {
+        border-color: #60a5fa !important;
+        box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.3) !important;
+    }
+    
+    /* Info, warning, success messages - improved text contrast */
+    .stAlert {
+        background-color: #1e293b !important;
+        border-color: #334155 !important;
+    }
+    
+    .stAlert p {
+        color: #f8fafc !important;
+    }
+    
+    /* Dataframes */
+    .stDataFrame {
+        background-color: #1e293b !important;
+        color: #f8fafc !important;
+    }
+    
+    /* Headers and subheaders - brighter */
+    h1, h2, h3, h4 {
+        color: #f8fafc !important;
+    }
+    
+    .stCaption {
+        color: #94a3b8 !important;
+    }
+    
+    /* Sidebar text */
+    .css-1d391kg p, .css-1d391kg h1, .css-1d391kg h2, .css-1d391kg h3 {
+        color: #f8fafc !important;
+    }
+    
+    /* Radio buttons */
+    .stRadio label {
+        color: #e2e8f0 !important;
+    }
+    
+    /* Progress bar */
+    .stProgress > div > div {
+        background-color: #60a5fa !important;
+    }
+    
+    /* Download button text */
+    .stDownloadButton button {
+        color: #f8fafc !important;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -160,7 +195,7 @@ else:
     selected_date = st.sidebar.date_input("Select Date", value=date.today()).strftime("%Y-%m-%d")
 
     st.title("🥗 NutriTracker Dashboard")
-    st.caption(f"Tracking metrics for **{st.session_state.username}** on **{selected_date}**")
+    st.caption(f"Tracking metrics for *{st.session_state.username}* on *{selected_date}*")
 
     # Fetch User Data
     logs_df = db.get_logs_by_date(st.session_state.user_id, selected_date)
@@ -249,7 +284,7 @@ else:
                     "Grams": [total_p, total_c, total_f]
                 })
                 fig_pie = px.pie(macro_data, values="Grams", names="Macro", title="Macro Ratio (Grams)",
-                                 color="Macro", color_discrete_map={"Protein": "#38bdf8", "Carbs": "#facc15", "Fats": "#fb7185"})
+                                 color="Macro", color_discrete_map={"Protein": "#60a5fa", "Carbs": "#facc15", "Fats": "#fb7185"})
                 fig_pie.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', font_color='#f8fafc')
                 st.plotly_chart(fig_pie, use_container_width=True)
                 
@@ -262,7 +297,7 @@ else:
             st.subheader("Logged Items List")
             for idx, row in logs_df.iterrows():
                 l1, l2, l3 = st.columns([3, 4, 1])
-                l1.write(f"**{row['food_name']}** ({row['meal_type']})")
+                l1.write(f"*{row['food_name']}* ({row['meal_type']})")
                 l2.write(f"🔥 {row['calories']} kcal | 🥩 P: {row['protein']}g | 🍞 C: {row['carbs']}g | 🥑 F: {row['fats']}g")
                 if l3.button("🗑️", key=f"del_{row['id']}"):
                     db.delete_log(row['id'])
