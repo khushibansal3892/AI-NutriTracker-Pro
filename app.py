@@ -12,20 +12,83 @@ import groq_helper as ai
 db.init_db()
 
 # Streamlit Page Config
-st.set_page_config(page_title=config.PAGE_TITLE, page_icon=config.PAGE_ICON, layout="wide")
+#st.set_page_config(page_title=config.PAGE_TITLE, page_icon=config.PAGE_ICON, layout="wide")
+st.set_page_config(
+    page_title=config.PAGE_TITLE,
+    page_icon=config.PAGE_ICON,
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 
 # Custom Styling
 st.markdown("""
 <style>
-    .stApp { background-color: #0f172a; color: #f8fafc; }
-    section[data-testid="stSidebar"] { background-color: #1e293b; border-right: 1px solid #334155; }
-    div[data-testid="stMetric"] { background: #1e293b; border: 1px solid #334155; padding: 12px; border-radius: 12px; }
-    div[data-testid="stMetricLabel"] { font-size: 0.85rem !important; color: #94a3b8 !important; font-weight: 600; }
-    div[data-testid="stMetricValue"] { font-size: 1.15rem !important; font-weight: 700; color: #38bdf8 !important; }
-    div[data-testid="stMetricDelta"] { font-size: 0.75rem !important; }
-    button[data-baseweb="tab"] { font-size: 0.95rem; font-weight: 600; color: #94a3b8; }
-    button[aria-selected="true"] { color: #38bdf8 !important; border-bottom: 2px solid #38bdf8 !important; }
-    div.stButton > button { border-radius: 8px; font-weight: 600; }
+
+/* Background */
+.stApp{
+    background:#0f172a !important;
+}
+
+.main{
+    background:#0f172a !important;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"]{
+    background:#1e293b !important;
+}
+
+/* Text */
+h1,h2,h3,h4,h5,h6,p,span,label{
+    color:#f8fafc !important;
+}
+
+/* Buttons */
+.stButton>button{
+    background:#2563eb !important;
+    color:white !important;
+    border:none !important;
+    border-radius:8px;
+}
+
+/* Input boxes */
+.stTextInput input,
+.stNumberInput input,
+.stTextArea textarea{
+    background:#1e293b !important;
+    color:white !important;
+}
+
+/* Selectbox */
+.stSelectbox div[data-baseweb="select"]{
+    background:#1e293b !important;
+    color:white !important;
+}
+
+/* Metrics */
+div[data-testid="stMetric"]{
+    background:#1e293b !important;
+    border:1px solid #334155 !important;
+    border-radius:12px;
+}
+
+div[data-testid="stMetricLabel"]{
+    color:#94a3b8 !important;
+}
+
+div[data-testid="stMetricValue"]{
+    color:#38bdf8 !important;
+}
+
+button[data-baseweb="tab"]{
+    color:#94a3b8 !important;
+}
+
+button[aria-selected="true"]{
+    color:#38bdf8 !important;
+    border-bottom:2px solid #38bdf8 !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
