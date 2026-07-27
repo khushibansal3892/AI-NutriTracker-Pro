@@ -17,78 +17,82 @@ st.set_page_config(
 # Initialize Database
 db.init_db()
 
-# --- CLEAN LIGHT MODE CUSTOM CSS ---
+# --- PROPER LIGHT THEME CSS ---
 st.markdown("""
 <style>
-    /* Main App Light Background */
+    /* Main Background */
     .stApp { 
         background-color: #f8fafc !important; 
         color: #0f172a !important; 
     }
     
-    /* Sidebar Styling */
+    /* Sidebar */
     section[data-testid="stSidebar"] { 
         background-color: #ffffff !important; 
-        border-right: 1px solid #e2e8f0 !important; 
+        border-right: 1px solid #cbd5e1 !important; 
     }
     
-    /* Metric Cards Light Theme */
+    /* Inputs, Textareas, Selectboxes */
+    div[data-baseweb="input"] > div, 
+    div[data-baseweb="base-input"],
+    div[data-baseweb="select"] > div,
+    input, textarea { 
+        background-color: #ffffff !important; 
+        color: #0f172a !important; 
+        border: 1px solid #cbd5e1 !important; 
+        border-radius: 8px !important; 
+    }
+
+    /* Input Placeholders & Icons */
+    input::placeholder, textarea::placeholder {
+        color: #64748b !important;
+    }
+    
+    /* Radio Buttons & Text Labels */
+    div[data-testid="stRadio"] label p,
+    div[data-testid="stRadio"] label span,
+    label, p, h1, h2, h3, h4, span, .stCaption { 
+        color: #0f172a !important; 
+    }
+
+    div[data-testid="stRadio"] label p {
+        font-weight: 600 !important;
+    }
+    
+    /* Metric Cards */
     div[data-testid="stMetric"] { 
         background: #ffffff !important; 
         border: 1px solid #cbd5e1 !important; 
         padding: 14px !important; 
         border-radius: 12px !important; 
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05) !important;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
     }
     
-    /* Metric Label Text (Calories, Protein, Carbs, Fats, Water) */
-    div[data-testid="stMetricLabel"],
-    div[data-testid="stMetricLabel"] *,
-    div[data-testid="stMetricLabel"] p,
-    div[data-testid="stMetricLabel"] span { 
-        font-size: 0.95rem !important; 
-        color: #334155 !important; /* Dark Slate Grey - Highly Visible */
+    /* Metric Labels & Values */
+    div[data-testid="stMetricLabel"] * { 
+        color: #334155 !important; 
         font-weight: 700 !important; 
-        opacity: 1 !important;
     }
-    
-    /* Metric Values Text (e.g. 1067/1200 kcal) */
-    div[data-testid="stMetricValue"],
-    div[data-testid="stMetricValue"] *,
-    div[data-testid="stMetricValue"] div { 
-        font-size: 1.25rem !important; 
+    div[data-testid="stMetricValue"] * { 
+        color: #0284c7 !important; 
         font-weight: 800 !important; 
-        color: #0284c7 !important; /* Rich Blue */
-        opacity: 1 !important;
-    }
-    
-    /* Metric Delta Text (-133 kcal) */
-    div[data-testid="stMetricDelta"],
-    div[data-testid="stMetricDelta"] * { 
-        font-size: 0.85rem !important; 
-        font-weight: 600 !important;
-    }
-
-    /* Headings, Text & Labels */
-    label, .stMarkdown p, h1, h2, h3, h4 {
-        color: #0f172a !important;
     }
 
     /* Navigation Tabs */
     button[data-baseweb="tab"] { 
-        font-size: 0.95rem !important; 
+        color: #475569 !important; 
         font-weight: 600 !important; 
-        color: #64748b !important; 
     }
     button[aria-selected="true"] { 
         color: #0284c7 !important; 
         border-bottom: 2px solid #0284c7 !important; 
     }
-    
-    /* Buttons */
-    div.stButton > button { 
-        border-radius: 8px !important; 
-        font-weight: 600 !important; 
+
+    /* Dataframe Table Background Fix */
+    div[data-testid="stDataFrame"] {
+        background-color: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
     }
 </style>
 """, unsafe_allow_html=True)
