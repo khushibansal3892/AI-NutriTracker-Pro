@@ -20,9 +20,8 @@ theme_mode = st.sidebar.radio("Select Theme:", ["🌙 Dark Mode", "☀️ Light 
 
 bg_image_url = "https://images.unsplash.com/photo-1556386734-4227a180d19e?q=80&w=405&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
 
-# Dynamic Styling Based on Selected Theme Mode
+# Dynamic Comprehensive CSS Fix for Both Light & Dark Modes + Mobile Responsiveness
 if theme_mode == "🌙 Dark Mode":
-    text_color = "#f8fafc"
     plotly_font_color = "#f8fafc"
     st.markdown(f"""
     <style>
@@ -31,95 +30,107 @@ if theme_mode == "🌙 Dark Mode":
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
-            color: #f8fafc;
+            color: #f8fafc !important;
         }}
         section[data-testid="stSidebar"] {{
-            background-color: rgba(30, 41, 59, 0.92) !important;
+            background-color: rgba(30, 41, 59, 0.95) !important;
             border-right: 1px solid #334155;
         }}
+        section[data-testid="stSidebar"] * {{
+            color: #f8fafc !important;
+        }}
         div[data-testid="stMetric"] {{
-            background: rgba(30, 41, 59, 0.85);
-            border: 1px solid #334155;
+            background: rgba(30, 41, 59, 0.85) !important;
+            border: 1px solid #334155 !important;
             padding: 12px;
             border-radius: 12px;
-            backdrop-filter: blur(4px);
+            backdrop-filter: blur(6px);
         }}
-        div[data-testid="stMetricLabel"] {{
-            font-size: 0.85rem !important;
+        div[data-testid="stMetricLabel"] label, div[data-testid="stMetricLabel"] p {{
             color: #cbd5e1 !important;
-            font-weight: 600;
+            font-weight: 600 !important;
         }}
         div[data-testid="stMetricValue"] {{
-            font-size: 1.15rem !important;
-            font-weight: 700;
+            color: #38bdf8 !important;
+            font-weight: 700 !important;
+        }}
+        button[data-baseweb="tab"] p {{
+            color: #94a3b8 !important;
+            font-weight: 600 !important;
+        }}
+        button[aria-selected="true"] p {{
             color: #38bdf8 !important;
         }}
-        div[data-testid="stMetricDelta"] {{
-            font-size: 0.75rem !important;
+        p, h1, h2, h3, h4, span, label {{
+            color: #f8fafc !important;
         }}
-        button[data-baseweb="tab"] {{
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: #cbd5e1;
-        }}
-        button[aria-selected="true"] {{
-            color: #38bdf8 !important;
-            border-bottom: 2px solid #38bdf8 !important;
-        }}
-        div.stButton > button {{
-            border-radius: 8px;
-            font-weight: 600;
+        /* Mobile layout optimizations */
+        @media (max-width: 768px) {{
+            div[data-testid="column"] {{
+                width: 100% !important;
+                flex: 1 1 100% !important;
+                margin-bottom: 10px;
+            }}
         }}
     </style>
     """, unsafe_allow_html=True)
 else:
-    text_color = "#0f172a"
     plotly_font_color = "#0f172a"
     st.markdown(f"""
     <style>
         .stApp {{
-            background-image: linear-gradient(rgba(248, 250, 252, 0.92), rgba(248, 250, 252, 0.92)), url("{bg_image_url}");
+            background-image: linear-gradient(rgba(241, 245, 249, 0.94), rgba(241, 245, 249, 0.94)), url("{bg_image_url}");
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
-            color: #0f172a;
+            color: #0f172a !important;
         }}
         section[data-testid="stSidebar"] {{
-            background-color: rgba(255, 255, 255, 0.95) !important;
+            background-color: rgba(255, 255, 255, 0.98) !important;
             border-right: 1px solid #cbd5e1;
         }}
+        section[data-testid="stSidebar"] * {{
+            color: #0f172a !important;
+        }}
         div[data-testid="stMetric"] {{
-            background: rgba(255, 255, 255, 0.90);
-            border: 1px solid #cbd5e1;
+            background: rgba(255, 255, 255, 0.95) !important;
+            border: 1px solid #cbd5e1 !important;
             padding: 12px;
             border-radius: 12px;
-            backdrop-filter: blur(4px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
         }}
-        div[data-testid="stMetricLabel"] {{
-            font-size: 0.85rem !important;
+        div[data-testid="stMetricLabel"] label, div[data-testid="stMetricLabel"] p {{
             color: #475569 !important;
-            font-weight: 600;
+            font-weight: 700 !important;
         }}
         div[data-testid="stMetricValue"] {{
-            font-size: 1.15rem !important;
-            font-weight: 700;
             color: #0284c7 !important;
+            font-weight: 700 !important;
         }}
-        div[data-testid="stMetricDelta"] {{
-            font-size: 0.75rem !important;
+        button[data-baseweb="tab"] p {{
+            color: #475569 !important;
+            font-weight: 600 !important;
         }}
-        button[data-baseweb="tab"] {{
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: #475569;
-        }}
-        button[aria-selected="true"] {{
+        button[aria-selected="true"] p {{
             color: #0284c7 !important;
-            border-bottom: 2px solid #0284c7 !important;
+            font-weight: 700 !important;
         }}
-        div.stButton > button {{
-            border-radius: 8px;
-            font-weight: 600;
+        p, h1, h2, h3, h4, span, label, caption {{
+            color: #0f172a !important;
+        }}
+        /* Inputs background adjustment for light mode visibility */
+        div[data-baseweb="input"] input, div[data-baseweb="select"] {{
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border-color: #cbd5e1 !important;
+        }}
+        /* Mobile layout optimizations */
+        @media (max-width: 768px) {{
+            div[data-testid="column"] {{
+                width: 100% !important;
+                flex: 1 1 100% !important;
+                margin-bottom: 10px;
+            }}
         }}
     </style>
     """, unsafe_allow_html=True)
@@ -194,7 +205,7 @@ else:
     selected_date = st.sidebar.date_input("Select Date", value=date.today()).strftime("%Y-%m-%d")
 
     st.title("🥗 NutriTracker Dashboard")
-    st.caption(f"Tracking metrics for *{st.session_state.username}* on *{selected_date}*")
+    st.caption(f"Tracking metrics for {st.session_state.username} on {selected_date}")
 
     # Fetch User Data
     logs_df = db.get_logs_by_date(st.session_state.user_id, selected_date)
