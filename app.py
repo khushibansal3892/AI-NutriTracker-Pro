@@ -14,57 +14,117 @@ db.init_db()
 # Streamlit Page Config
 st.set_page_config(page_title=config.PAGE_TITLE, page_icon=config.PAGE_ICON, layout="wide")
 
-# Custom Styling with Darkened/Lightened Background Overlay for High Text Readability
+# Sidebar Theme Switcher Option
+st.sidebar.markdown("### 🎨 Appearance")
+theme_mode = st.sidebar.radio("Select Theme:", ["🌙 Dark Mode", "☀️ Light Mode"], index=0)
+
 bg_image_url = "https://images.unsplash.com/photo-1556386734-4227a180d19e?q=80&w=405&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
 
-st.markdown(f"""
-<style>
-    .stApp {{
-        background-image: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)), url("{bg_image_url}");
-        background-size: cover;
-        background-position: center;
-        background-attachment: fixed;
-        color: #f8fafc;
-    }}
-    section[data-testid="stSidebar"] {{
-        background-color: rgba(30, 41, 59, 0.90) !important;
-        border-right: 1px solid #334155;
-    }}
-    div[data-testid="stMetric"] {{
-        background: rgba(30, 41, 59, 0.85);
-        border: 1px solid #334155;
-        padding: 12px;
-        border-radius: 12px;
-        backdrop-filter: blur(4px);
-    }}
-    div[data-testid="stMetricLabel"] {{
-        font-size: 0.85rem !important;
-        color: #cbd5e1 !important;
-        font-weight: 600;
-    }}
-    div[data-testid="stMetricValue"] {{
-        font-size: 1.15rem !important;
-        font-weight: 700;
-        color: #38bdf8 !important;
-    }}
-    div[data-testid="stMetricDelta"] {{
-        font-size: 0.75rem !important;
-    }}
-    button[data-baseweb="tab"] {{
-        font-size: 0.95rem;
-        font-weight: 600;
-        color: #cbd5e1;
-    }}
-    button[aria-selected="true"] {{
-        color: #38bdf8 !important;
-        border-bottom: 2px solid #38bdf8 !important;
-    }}
-    div.stButton > button {{
-        border-radius: 8px;
-        font-weight: 600;
-    }}
-</style>
-""", unsafe_allow_html=True)
+# Dynamic Styling Based on Selected Theme Mode
+if theme_mode == "🌙 Dark Mode":
+    text_color = "#f8fafc"
+    plotly_font_color = "#f8fafc"
+    st.markdown(f"""
+    <style>
+        .stApp {{
+            background-image: linear-gradient(rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.88)), url("{bg_image_url}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #f8fafc;
+        }}
+        section[data-testid="stSidebar"] {{
+            background-color: rgba(30, 41, 59, 0.92) !important;
+            border-right: 1px solid #334155;
+        }}
+        div[data-testid="stMetric"] {{
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid #334155;
+            padding: 12px;
+            border-radius: 12px;
+            backdrop-filter: blur(4px);
+        }}
+        div[data-testid="stMetricLabel"] {{
+            font-size: 0.85rem !important;
+            color: #cbd5e1 !important;
+            font-weight: 600;
+        }}
+        div[data-testid="stMetricValue"] {{
+            font-size: 1.15rem !important;
+            font-weight: 700;
+            color: #38bdf8 !important;
+        }}
+        div[data-testid="stMetricDelta"] {{
+            font-size: 0.75rem !important;
+        }}
+        button[data-baseweb="tab"] {{
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #cbd5e1;
+        }}
+        button[aria-selected="true"] {{
+            color: #38bdf8 !important;
+            border-bottom: 2px solid #38bdf8 !important;
+        }}
+        div.stButton > button {{
+            border-radius: 8px;
+            font-weight: 600;
+        }}
+    </style>
+    """, unsafe_allow_html=True)
+else:
+    text_color = "#0f172a"
+    plotly_font_color = "#0f172a"
+    st.markdown(f"""
+    <style>
+        .stApp {{
+            background-image: linear-gradient(rgba(248, 250, 252, 0.92), rgba(248, 250, 252, 0.92)), url("{bg_image_url}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #0f172a;
+        }}
+        section[data-testid="stSidebar"] {{
+            background-color: rgba(255, 255, 255, 0.95) !important;
+            border-right: 1px solid #cbd5e1;
+        }}
+        div[data-testid="stMetric"] {{
+            background: rgba(255, 255, 255, 0.90);
+            border: 1px solid #cbd5e1;
+            padding: 12px;
+            border-radius: 12px;
+            backdrop-filter: blur(4px);
+        }}
+        div[data-testid="stMetricLabel"] {{
+            font-size: 0.85rem !important;
+            color: #475569 !important;
+            font-weight: 600;
+        }}
+        div[data-testid="stMetricValue"] {{
+            font-size: 1.15rem !important;
+            font-weight: 700;
+            color: #0284c7 !important;
+        }}
+        div[data-testid="stMetricDelta"] {{
+            font-size: 0.75rem !important;
+        }}
+        button[data-baseweb="tab"] {{
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #475569;
+        }}
+        button[aria-selected="true"] {{
+            color: #0284c7 !important;
+            border-bottom: 2px solid #0284c7 !important;
+        }}
+        div.stButton > button {{
+            border-radius: 8px;
+            font-weight: 600;
+        }}
+    </style>
+    """, unsafe_allow_html=True)
+
+st.sidebar.markdown("---")
 
 # Session State Initialization
 if "user_id" not in st.session_state:
@@ -224,13 +284,13 @@ else:
                 })
                 fig_pie = px.pie(macro_data, values="Grams", names="Macro", title="Macro Ratio (Grams)",
                                  color="Macro", color_discrete_map={"Protein": "#38bdf8", "Carbs": "#facc15", "Fats": "#fb7185"})
-                fig_pie.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', font_color='#f8fafc')
+                fig_pie.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', font_color=plotly_font_color)
                 st.plotly_chart(fig_pie, use_container_width=True)
                 
             with col_p2:
                 meal_summary = logs_df.groupby("meal_type")["calories"].sum().reset_index()
                 fig_bar = px.bar(meal_summary, x="meal_type", y="calories", title="Calories per Meal", color="meal_type")
-                fig_bar.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', font_color='#f8fafc')
+                fig_bar.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', font_color=plotly_font_color)
                 st.plotly_chart(fig_bar, use_container_width=True)
                 
             st.subheader("Logged Items List")
