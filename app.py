@@ -14,115 +14,64 @@ db.init_db()
 # Streamlit Page Config
 st.set_page_config(page_title=config.PAGE_TITLE, page_icon=config.PAGE_ICON, layout="wide")
 
-# Sidebar Theme Switcher Option
-st.sidebar.markdown("### 🎨 Appearance")
-theme_mode = st.sidebar.radio("Select Theme:", ["🌙 Dark Mode", "☀️ Light Mode"], index=0)
-
 bg_image_url = "https://images.unsplash.com/photo-1556386734-4227a180d19e?q=80&w=405&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
 
-# Ultra-Clear Styling for Both Light and Dark Modes
-if theme_mode == "🌙 Dark Mode":
-    plotly_font_color = "#f8fafc"
-    card_bg = "rgba(30, 41, 59, 0.90)"
-    card_border = "#334155"
-    text_color = "#f8fafc"
-    sub_text_color = "#cbd5e1"
-    accent_color = "#38bdf8"
-    input_bg = "#1e293b"
-    st.markdown(f"""
-    <style>
-        .stApp {{
-            background-image: linear-gradient(rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.88)), url("{bg_image_url}");
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            color: {text_color} !important;
-        }}
-        section[data-testid="stSidebar"] {{
-            background-color: rgba(30, 41, 59, 0.95) !important;
-            border-right: 1px solid #334155;
-        }}
-        section[data-testid="stSidebar"] * {{
-            color: #f8fafc !important;
-        }}
-        div[data-baseweb="input"] input, div[data-baseweb="select"] input {{
-            background-color: {input_bg} !important;
-            color: #f8fafc !important;
-            border-color: #334155 !important;
-        }}
-        button[data-baseweb="tab"] p {{
-            color: #94a3b8 !important;
-            font-weight: 600 !important;
-        }}
-        button[aria-selected="true"] p {{
-            color: #38bdf8 !important;
-        }}
-        p, h1, h2, h3, h4, span, label, caption, div {{
-            color: #f8fafc !important;
-        }}
-    </style>
-    """, unsafe_allow_html=True)
-else:
-    plotly_font_color = "#020617"
-    card_bg = "#ffffff"
-    card_border = "#cbd5e1"
-    text_color = "#020617"
-    sub_text_color = "#334155"
-    accent_color = "#0284c7"
-    input_bg = "#ffffff"
-    st.markdown(f"""
-    <style>
-        /* Light Mode High-Contrast Background Overlay */
-        .stApp {{
-            background-image: linear-gradient(rgba(248, 250, 252, 0.96), rgba(248, 250, 252, 0.96)), url("{bg_image_url}");
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            color: #020617 !important;
-        }}
-        /* Sidebar Contrast */
-        section[data-testid="stSidebar"] {{
-            background-color: #ffffff !important;
-            border-right: 2px solid #cbd5e1 !important;
-        }}
-        section[data-testid="stSidebar"] * {{
-            color: #020617 !important;
-            font-weight: 600;
-        }}
-        /* Form Inputs & Textareas */
-        div[data-baseweb="input"], div[data-baseweb="input"] > div, input, textarea, div[data-baseweb="select"] {{
-            background-color: #ffffff !important;
-            color: #020617 !important;
-            border: 1.5px solid #94a3b8 !important;
-            font-weight: 500 !important;
-        }}
-        /* Tabs Typography */
-        button[data-baseweb="tab"] p {{
-            color: #334155 !important;
-            font-weight: 700 !important;
-            font-size: 1rem !important;
-        }}
-        button[aria-selected="true"] p {{
-            color: #0284c7 !important;
-            font-weight: 800 !important;
-        }}
-        /* Global Text Crispness */
-        p, h1, h2, h3, h4, span, label, caption, .stCaption {{
-            color: #020617 !important;
-            font-weight: 500;
-        }}
-        h1, h2, h3, h4 {{
-            font-weight: 800 !important;
-            color: #020617 !important;
-        }}
-        .stCaption p {{
-            color: #475569 !important;
-            font-weight: 600 !important;
-        }}
-    </style>
-    """, unsafe_allow_html=True)
-
-st.sidebar.markdown("---")
+# Universal High-Contrast Theme (Works on all devices/browsers)
+st.markdown(f"""
+<style>
+    /* Full Page Background with High Contrast Dark Overlay */
+    .stApp {{
+        background-image: linear-gradient(rgba(15, 23, 42, 0.90), rgba(15, 23, 42, 0.90)), url("{bg_image_url}");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: #f8fafc !important;
+    }}
+    
+    /* Sidebar Styling */
+    section[data-testid="stSidebar"] {{
+        background-color: #1e293b !important;
+        border-right: 1px solid #334155 !important;
+    }}
+    section[data-testid="stSidebar"] * {{
+        color: #f8fafc !important;
+    }}
+    
+    /* Form Inputs, Dropdowns, and Textareas */
+    div[data-baseweb="input"], div[data-baseweb="input"] > div, input, textarea, div[data-baseweb="select"] {{
+        background-color: #0f172a !important;
+        color: #f8fafc !important;
+        border: 1px solid #475569 !important;
+        border-radius: 8px !important;
+    }}
+    
+    /* Typography Overrides */
+    p, h1, h2, h3, h4, span, label, div {{
+        color: #f8fafc !important;
+    }}
+    .stCaption p {{
+        color: #cbd5e1 !important;
+        font-weight: 500 !important;
+    }}
+    
+    /* Tabs Navigation */
+    button[data-baseweb="tab"] p {{
+        color: #94a3b8 !important;
+        font-weight: 600 !important;
+        font-size: 0.95rem !important;
+    }}
+    button[aria-selected="true"] p {{
+        color: #38bdf8 !important;
+        font-weight: 700 !important;
+    }}
+    
+    /* Action Buttons */
+    div.stButton > button {{
+        border-radius: 8px;
+        font-weight: 600;
+    }}
+</style>
+""", unsafe_allow_html=True)
 
 # Session State Initialization
 if "user_id" not in st.session_state:
@@ -203,32 +152,32 @@ else:
     total_c = logs_df['carbs'].sum() if not logs_df.empty else 0
     total_f = logs_df['fats'].sum() if not logs_df.empty else 0
 
-    # Fully Responsive Metric Cards HTML Grid
+    # High-Visibility Responsive Cards
     st.markdown(f"""
     <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
-        <div style="flex: 1 1 180px; background: {card_bg}; border: 1.5px solid {card_border}; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);">
-            <div style="font-size: 0.88rem; color: {sub_text_color}; font-weight: 700;">Calories</div>
-            <div style="font-size: 1.25rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_cal)} / {int(target_calories)} kcal</div>
-            <div style="font-size: 0.80rem; color: {'#16a34a' if total_cal <= target_calories else '#dc2626'}; font-weight: 700; margin-top: 4px;">
+        <div style="flex: 1 1 180px; background: rgba(30, 41, 59, 0.92); border: 1px solid #334155; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);">
+            <div style="font-size: 0.88rem; color: #cbd5e1 !important; font-weight: 700;">Calories</div>
+            <div style="font-size: 1.20rem; font-weight: 800; color: #38bdf8 !important; margin-top: 4px;">{int(total_cal)} / {int(target_calories)} kcal</div>
+            <div style="font-size: 0.80rem; color: {'#4ade80' if total_cal <= target_calories else '#f87171'} !important; font-weight: 700; margin-top: 4px;">
                 {'↑' if total_cal > target_calories else '↓'} {abs(int(total_cal - target_calories))} kcal
             </div>
         </div>
-        <div style="flex: 1 1 180px; background: {card_bg}; border: 1.5px solid {card_border}; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);">
-            <div style="font-size: 0.88rem; color: {sub_text_color}; font-weight: 700;">Protein</div>
-            <div style="font-size: 1.25rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_p)} / {int(target_protein)} g</div>
+        <div style="flex: 1 1 180px; background: rgba(30, 41, 59, 0.92); border: 1px solid #334155; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);">
+            <div style="font-size: 0.88rem; color: #cbd5e1 !important; font-weight: 700;">Protein</div>
+            <div style="font-size: 1.20rem; font-weight: 800; color: #38bdf8 !important; margin-top: 4px;">{int(total_p)} / {int(target_protein)} g</div>
         </div>
-        <div style="flex: 1 1 180px; background: {card_bg}; border: 1.5px solid {card_border}; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);">
-            <div style="font-size: 0.88rem; color: {sub_text_color}; font-weight: 700;">Carbs</div>
-            <div style="font-size: 1.25rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_c)} / {int(target_carbs)} g</div>
+        <div style="flex: 1 1 180px; background: rgba(30, 41, 59, 0.92); border: 1px solid #334155; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);">
+            <div style="font-size: 0.88rem; color: #cbd5e1 !important; font-weight: 700;">Carbs</div>
+            <div style="font-size: 1.20rem; font-weight: 800; color: #38bdf8 !important; margin-top: 4px;">{int(total_c)} / {int(target_carbs)} g</div>
         </div>
-        <div style="flex: 1 1 180px; background: {card_bg}; border: 1.5px solid {card_border}; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);">
-            <div style="font-size: 0.88rem; color: {sub_text_color}; font-weight: 700;">Fats</div>
-            <div style="font-size: 1.25rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_f)} / {int(target_fats)} g</div>
+        <div style="flex: 1 1 180px; background: rgba(30, 41, 59, 0.92); border: 1px solid #334155; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);">
+            <div style="font-size: 0.88rem; color: #cbd5e1 !important; font-weight: 700;">Fats</div>
+            <div style="font-size: 1.20rem; font-weight: 800; color: #38bdf8 !important; margin-top: 4px;">{int(total_f)} / {int(target_fats)} g</div>
         </div>
-        <div style="flex: 1 1 180px; background: {card_bg}; border: 1.5px solid {card_border}; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);">
-            <div style="font-size: 0.88rem; color: {sub_text_color}; font-weight: 700;">Water</div>
-            <div style="font-size: 1.25rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{water_glasses} Glasses</div>
-            <div style="font-size: 0.80rem; color: #16a34a; font-weight: 700; margin-top: 4px;">{water_glasses * 250} ml</div>
+        <div style="flex: 1 1 180px; background: rgba(30, 41, 59, 0.92); border: 1px solid #334155; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);">
+            <div style="font-size: 0.88rem; color: #cbd5e1 !important; font-weight: 700;">Water</div>
+            <div style="font-size: 1.20rem; font-weight: 800; color: #38bdf8 !important; margin-top: 4px;">{water_glasses} Glasses</div>
+            <div style="font-size: 0.80rem; color: #4ade80 !important; font-weight: 700; margin-top: 4px;">{water_glasses * 250} ml</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -305,13 +254,13 @@ else:
                 })
                 fig_pie = px.pie(macro_data, values="Grams", names="Macro", title="Macro Ratio (Grams)",
                                  color="Macro", color_discrete_map={"Protein": "#38bdf8", "Carbs": "#facc15", "Fats": "#fb7185"})
-                fig_pie.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', font_color=plotly_font_color)
+                fig_pie.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', font_color="#f8fafc")
                 st.plotly_chart(fig_pie, use_container_width=True)
                 
             with col_p2:
                 meal_summary = logs_df.groupby("meal_type")["calories"].sum().reset_index()
                 fig_bar = px.bar(meal_summary, x="meal_type", y="calories", title="Calories per Meal", color="meal_type")
-                fig_bar.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', font_color=plotly_font_color)
+                fig_bar.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', font_color="#f8fafc")
                 st.plotly_chart(fig_bar, use_container_width=True)
                 
             st.subheader("Logged Items List")
