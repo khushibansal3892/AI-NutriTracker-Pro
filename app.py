@@ -1,4 +1,3 @@
-
 import streamlit as st
 import datetime
 import pandas as pd
@@ -18,64 +17,78 @@ st.set_page_config(
 # Initialize Database
 db.init_db()
 
-# --- HIGH CONTRAST CUSTOM CSS ---
+# --- CLEAN LIGHT MODE CUSTOM CSS ---
 st.markdown("""
 <style>
-    /* App Background */
+    /* Main App Light Background */
     .stApp { 
-        background-color: #0f172a; 
-        color: #f8fafc; 
+        background-color: #f8fafc !important; 
+        color: #0f172a !important; 
     }
     
     /* Sidebar Styling */
     section[data-testid="stSidebar"] { 
-        background-color: #1e293b; 
-        border-right: 1px solid #334155; 
+        background-color: #ffffff !important; 
+        border-right: 1px solid #e2e8f0 !important; 
     }
     
-    /* Metric Cards Styling */
+    /* Metric Cards Light Theme */
     div[data-testid="stMetric"] { 
-        background: #1e293b; 
-        border: 1px solid #334155; 
-        padding: 16px; 
-        border-radius: 12px; 
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        background: #ffffff !important; 
+        border: 1px solid #cbd5e1 !important; 
+        padding: 14px !important; 
+        border-radius: 12px !important; 
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05) !important;
     }
     
     /* Metric Label Text (Calories, Protein, Carbs, Fats, Water) */
-    div[data-testid="stMetricLabel"] p { 
-        font-size: 1rem !important; 
-        color: #f8fafc !important; /* Bright White/Crisp Text */
+    div[data-testid="stMetricLabel"],
+    div[data-testid="stMetricLabel"] *,
+    div[data-testid="stMetricLabel"] p,
+    div[data-testid="stMetricLabel"] span { 
+        font-size: 0.95rem !important; 
+        color: #334155 !important; /* Dark Slate Grey - Highly Visible */
         font-weight: 700 !important; 
+        opacity: 1 !important;
     }
     
-    /* Metric Value Text */
+    /* Metric Values Text (e.g. 1067/1200 kcal) */
+    div[data-testid="stMetricValue"],
+    div[data-testid="stMetricValue"] *,
     div[data-testid="stMetricValue"] div { 
-        font-size: 1.35rem !important; 
+        font-size: 1.25rem !important; 
         font-weight: 800 !important; 
-        color: #38bdf8 !important; /* Vivid Light Blue */
+        color: #0284c7 !important; /* Rich Blue */
+        opacity: 1 !important;
     }
     
-    /* Metric Delta Text */
-    div[data-testid="stMetricDelta"] { 
+    /* Metric Delta Text (-133 kcal) */
+    div[data-testid="stMetricDelta"],
+    div[data-testid="stMetricDelta"] * { 
         font-size: 0.85rem !important; 
+        font-weight: 600 !important;
     }
-    
-    /* Tab Navigation */
+
+    /* Headings, Text & Labels */
+    label, .stMarkdown p, h1, h2, h3, h4 {
+        color: #0f172a !important;
+    }
+
+    /* Navigation Tabs */
     button[data-baseweb="tab"] { 
-        font-size: 1rem; 
-        font-weight: 600; 
-        color: #94a3b8; 
+        font-size: 0.95rem !important; 
+        font-weight: 600 !important; 
+        color: #64748b !important; 
     }
     button[aria-selected="true"] { 
-        color: #38bdf8 !important; 
-        border-bottom: 2px solid #38bdf8 !important; 
+        color: #0284c7 !important; 
+        border-bottom: 2px solid #0284c7 !important; 
     }
     
     /* Buttons */
     div.stButton > button { 
-        border-radius: 8px; 
-        font-weight: 600; 
+        border-radius: 8px !important; 
+        font-weight: 600 !important; 
     }
 </style>
 """, unsafe_allow_html=True)
@@ -259,7 +272,7 @@ with tab2:
                 names=["Protein", "Carbs", "Fats"],
                 values=[tot_prot, tot_carb, tot_fat],
                 title="Macro Distribution (Grams)",
-                color_discrete_sequence=["#38bdf8", "#fbbf24", "#f87171"]
+                color_discrete_sequence=["#0284c7", "#f59e0b", "#ef4444"]
             )
             st.plotly_chart(fig_macro, use_container_width=True)
             
@@ -267,7 +280,7 @@ with tab2:
             fig_meal = px.bar(
                 logs_df, x="meal_type", y="calories", color="meal_type",
                 title="Calories by Meal Type",
-                color_discrete_sequence=px.colors.qualitative.Pastel
+                color_discrete_sequence=px.colors.qualitative.Set2
             )
             st.plotly_chart(fig_meal, use_container_width=True)
     else:
