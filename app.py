@@ -303,8 +303,15 @@ with tab3:
                 st.session_state.username, 
                 date_str, 
                 logs_df,
-                {"tot_cal": tot_cal, "tot_prot": tot_prot, "tot_carb": tot_carb, "tot_fat": tot_fat, "water": water_glasses},
-                {"t_cal": t_cal, "t_prot": t_prot, "t_carb": t_carb, "t_fat": t_fat}
+                tot_cal,
+                tot_prot,
+                tot_carb,
+                tot_fat,
+                water_glasses,
+                t_cal,
+                t_prot,
+                t_carb,
+                t_fat
             )
             st.download_button(
                 label="📥 Download PDF",
