@@ -20,7 +20,7 @@ theme_mode = st.sidebar.radio("Select Theme:", ["🌙 Dark Mode", "☀️ Light 
 
 bg_image_url = "https://images.unsplash.com/photo-1556386734-4227a180d19e?q=80&w=405&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
 
-# Dynamic Comprehensive Styling Fix
+# Ultra-Clear Styling for Both Light and Dark Modes
 if theme_mode == "🌙 Dark Mode":
     plotly_font_color = "#f8fafc"
     card_bg = "rgba(30, 41, 59, 0.90)"
@@ -57,54 +57,67 @@ if theme_mode == "🌙 Dark Mode":
         button[aria-selected="true"] p {{
             color: #38bdf8 !important;
         }}
-        p, h1, h2, h3, h4, span, label, caption {{
+        p, h1, h2, h3, h4, span, label, caption, div {{
             color: #f8fafc !important;
         }}
     </style>
     """, unsafe_allow_html=True)
 else:
-    plotly_font_color = "#0f172a"
-    card_bg = "rgba(255, 255, 255, 0.95)"
+    plotly_font_color = "#020617"
+    card_bg = "#ffffff"
     card_border = "#cbd5e1"
-    text_color = "#0f172a"
-    sub_text_color = "#475569"
+    text_color = "#020617"
+    sub_text_color = "#334155"
     accent_color = "#0284c7"
     input_bg = "#ffffff"
     st.markdown(f"""
     <style>
+        /* Light Mode High-Contrast Background Overlay */
         .stApp {{
-            background-image: linear-gradient(rgba(241, 245, 249, 0.94), rgba(241, 245, 249, 0.94)), url("{bg_image_url}");
+            background-image: linear-gradient(rgba(248, 250, 252, 0.96), rgba(248, 250, 252, 0.96)), url("{bg_image_url}");
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
-            color: {text_color} !important;
+            color: #020617 !important;
         }}
+        /* Sidebar Contrast */
         section[data-testid="stSidebar"] {{
-            background-color: rgba(255, 255, 255, 0.98) !important;
-            border-right: 1px solid #cbd5e1;
+            background-color: #ffffff !important;
+            border-right: 2px solid #cbd5e1 !important;
         }}
         section[data-testid="stSidebar"] * {{
-            color: #0f172a !important;
+            color: #020617 !important;
+            font-weight: 600;
         }}
-        div[data-baseweb="input"], div[data-baseweb="input"] > div, input {{
+        /* Form Inputs & Textareas */
+        div[data-baseweb="input"], div[data-baseweb="input"] > div, input, textarea, div[data-baseweb="select"] {{
             background-color: #ffffff !important;
-            color: #0f172a !important;
-            border-color: #cbd5e1 !important;
+            color: #020617 !important;
+            border: 1.5px solid #94a3b8 !important;
+            font-weight: 500 !important;
         }}
+        /* Tabs Typography */
         button[data-baseweb="tab"] p {{
-            color: #475569 !important;
-            font-weight: 600 !important;
+            color: #334155 !important;
+            font-weight: 700 !important;
+            font-size: 1rem !important;
         }}
         button[aria-selected="true"] p {{
             color: #0284c7 !important;
-            font-weight: 700 !important;
+            font-weight: 800 !important;
         }}
-        p, h1, h2, h3, h4, span, label, caption {{
-            color: #0f172a !important;
+        /* Global Text Crispness */
+        p, h1, h2, h3, h4, span, label, caption, .stCaption {{
+            color: #020617 !important;
+            font-weight: 500;
         }}
-        textarea {{
-            background-color: #ffffff !important;
-            color: #0f172a !important;
+        h1, h2, h3, h4 {{
+            font-weight: 800 !important;
+            color: #020617 !important;
+        }}
+        .stCaption p {{
+            color: #475569 !important;
+            font-weight: 600 !important;
         }}
     </style>
     """, unsafe_allow_html=True)
@@ -190,32 +203,32 @@ else:
     total_c = logs_df['carbs'].sum() if not logs_df.empty else 0
     total_f = logs_df['fats'].sum() if not logs_df.empty else 0
 
-    # Fully Responsive Metric Cards HTML Grid (Fixes Text Truncation completely)
+    # Fully Responsive Metric Cards HTML Grid
     st.markdown(f"""
-    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
-        <div style="flex: 1 1 180px; background: {card_bg}; border: 1px solid {card_border}; padding: 14px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-            <div style="font-size: 0.85rem; color: {sub_text_color}; font-weight: 600;">Calories</div>
-            <div style="font-size: 1.15rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_cal)} / {int(target_calories)} kcal</div>
-            <div style="font-size: 0.75rem; color: {'#22c55e' if total_cal <= target_calories else '#ef4444'}; font-weight: 600; margin-top: 2px;">
+    <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
+        <div style="flex: 1 1 180px; background: {card_bg}; border: 1.5px solid {card_border}; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);">
+            <div style="font-size: 0.88rem; color: {sub_text_color}; font-weight: 700;">Calories</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_cal)} / {int(target_calories)} kcal</div>
+            <div style="font-size: 0.80rem; color: {'#16a34a' if total_cal <= target_calories else '#dc2626'}; font-weight: 700; margin-top: 4px;">
                 {'↑' if total_cal > target_calories else '↓'} {abs(int(total_cal - target_calories))} kcal
             </div>
         </div>
-        <div style="flex: 1 1 180px; background: {card_bg}; border: 1px solid {card_border}; padding: 14px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-            <div style="font-size: 0.85rem; color: {sub_text_color}; font-weight: 600;">Protein</div>
-            <div style="font-size: 1.15rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_p)} / {int(target_protein)} g</div>
+        <div style="flex: 1 1 180px; background: {card_bg}; border: 1.5px solid {card_border}; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);">
+            <div style="font-size: 0.88rem; color: {sub_text_color}; font-weight: 700;">Protein</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_p)} / {int(target_protein)} g</div>
         </div>
-        <div style="flex: 1 1 180px; background: {card_bg}; border: 1px solid {card_border}; padding: 14px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-            <div style="font-size: 0.85rem; color: {sub_text_color}; font-weight: 600;">Carbs</div>
-            <div style="font-size: 1.15rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_c)} / {int(target_carbs)} g</div>
+        <div style="flex: 1 1 180px; background: {card_bg}; border: 1.5px solid {card_border}; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);">
+            <div style="font-size: 0.88rem; color: {sub_text_color}; font-weight: 700;">Carbs</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_c)} / {int(target_carbs)} g</div>
         </div>
-        <div style="flex: 1 1 180px; background: {card_bg}; border: 1px solid {card_border}; padding: 14px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-            <div style="font-size: 0.85rem; color: {sub_text_color}; font-weight: 600;">Fats</div>
-            <div style="font-size: 1.15rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_f)} / {int(target_fats)} g</div>
+        <div style="flex: 1 1 180px; background: {card_bg}; border: 1.5px solid {card_border}; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);">
+            <div style="font-size: 0.88rem; color: {sub_text_color}; font-weight: 700;">Fats</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_f)} / {int(target_fats)} g</div>
         </div>
-        <div style="flex: 1 1 180px; background: {card_bg}; border: 1px solid {card_border}; padding: 14px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-            <div style="font-size: 0.85rem; color: {sub_text_color}; font-weight: 600;">Water</div>
-            <div style="font-size: 1.15rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{water_glasses} Glasses</div>
-            <div style="font-size: 0.75rem; color: #22c55e; font-weight: 600; margin-top: 2px;">{water_glasses * 250} ml</div>
+        <div style="flex: 1 1 180px; background: {card_bg}; border: 1.5px solid {card_border}; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);">
+            <div style="font-size: 0.88rem; color: {sub_text_color}; font-weight: 700;">Water</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{water_glasses} Glasses</div>
+            <div style="font-size: 0.80rem; color: #16a34a; font-weight: 700; margin-top: 4px;">{water_glasses * 250} ml</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
