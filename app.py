@@ -20,9 +20,15 @@ theme_mode = st.sidebar.radio("Select Theme:", ["🌙 Dark Mode", "☀️ Light 
 
 bg_image_url = "https://images.unsplash.com/photo-1556386734-4227a180d19e?q=80&w=405&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
 
-# Dynamic Comprehensive CSS Fix for Both Light & Dark Modes + Mobile Responsiveness
+# Dynamic Comprehensive Styling Fix
 if theme_mode == "🌙 Dark Mode":
     plotly_font_color = "#f8fafc"
+    card_bg = "rgba(30, 41, 59, 0.90)"
+    card_border = "#334155"
+    text_color = "#f8fafc"
+    sub_text_color = "#cbd5e1"
+    accent_color = "#38bdf8"
+    input_bg = "#1e293b"
     st.markdown(f"""
     <style>
         .stApp {{
@@ -30,7 +36,7 @@ if theme_mode == "🌙 Dark Mode":
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
-            color: #f8fafc !important;
+            color: {text_color} !important;
         }}
         section[data-testid="stSidebar"] {{
             background-color: rgba(30, 41, 59, 0.95) !important;
@@ -39,20 +45,10 @@ if theme_mode == "🌙 Dark Mode":
         section[data-testid="stSidebar"] * {{
             color: #f8fafc !important;
         }}
-        div[data-testid="stMetric"] {{
-            background: rgba(30, 41, 59, 0.85) !important;
-            border: 1px solid #334155 !important;
-            padding: 12px;
-            border-radius: 12px;
-            backdrop-filter: blur(6px);
-        }}
-        div[data-testid="stMetricLabel"] label, div[data-testid="stMetricLabel"] p {{
-            color: #cbd5e1 !important;
-            font-weight: 600 !important;
-        }}
-        div[data-testid="stMetricValue"] {{
-            color: #38bdf8 !important;
-            font-weight: 700 !important;
+        div[data-baseweb="input"] input, div[data-baseweb="select"] input {{
+            background-color: {input_bg} !important;
+            color: #f8fafc !important;
+            border-color: #334155 !important;
         }}
         button[data-baseweb="tab"] p {{
             color: #94a3b8 !important;
@@ -61,21 +57,19 @@ if theme_mode == "🌙 Dark Mode":
         button[aria-selected="true"] p {{
             color: #38bdf8 !important;
         }}
-        p, h1, h2, h3, h4, span, label {{
+        p, h1, h2, h3, h4, span, label, caption {{
             color: #f8fafc !important;
-        }}
-        /* Mobile layout optimizations */
-        @media (max-width: 768px) {{
-            div[data-testid="column"] {{
-                width: 100% !important;
-                flex: 1 1 100% !important;
-                margin-bottom: 10px;
-            }}
         }}
     </style>
     """, unsafe_allow_html=True)
 else:
     plotly_font_color = "#0f172a"
+    card_bg = "rgba(255, 255, 255, 0.95)"
+    card_border = "#cbd5e1"
+    text_color = "#0f172a"
+    sub_text_color = "#475569"
+    accent_color = "#0284c7"
+    input_bg = "#ffffff"
     st.markdown(f"""
     <style>
         .stApp {{
@@ -83,7 +77,7 @@ else:
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
-            color: #0f172a !important;
+            color: {text_color} !important;
         }}
         section[data-testid="stSidebar"] {{
             background-color: rgba(255, 255, 255, 0.98) !important;
@@ -92,20 +86,10 @@ else:
         section[data-testid="stSidebar"] * {{
             color: #0f172a !important;
         }}
-        div[data-testid="stMetric"] {{
-            background: rgba(255, 255, 255, 0.95) !important;
-            border: 1px solid #cbd5e1 !important;
-            padding: 12px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-        }}
-        div[data-testid="stMetricLabel"] label, div[data-testid="stMetricLabel"] p {{
-            color: #475569 !important;
-            font-weight: 700 !important;
-        }}
-        div[data-testid="stMetricValue"] {{
-            color: #0284c7 !important;
-            font-weight: 700 !important;
+        div[data-baseweb="input"], div[data-baseweb="input"] > div, input {{
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border-color: #cbd5e1 !important;
         }}
         button[data-baseweb="tab"] p {{
             color: #475569 !important;
@@ -118,19 +102,9 @@ else:
         p, h1, h2, h3, h4, span, label, caption {{
             color: #0f172a !important;
         }}
-        /* Inputs background adjustment for light mode visibility */
-        div[data-baseweb="input"] input, div[data-baseweb="select"] {{
+        textarea {{
             background-color: #ffffff !important;
             color: #0f172a !important;
-            border-color: #cbd5e1 !important;
-        }}
-        /* Mobile layout optimizations */
-        @media (max-width: 768px) {{
-            div[data-testid="column"] {{
-                width: 100% !important;
-                flex: 1 1 100% !important;
-                margin-bottom: 10px;
-            }}
         }}
     </style>
     """, unsafe_allow_html=True)
@@ -216,12 +190,35 @@ else:
     total_c = logs_df['carbs'].sum() if not logs_df.empty else 0
     total_f = logs_df['fats'].sum() if not logs_df.empty else 0
 
-    c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric("Calories", f"{int(total_cal)}/{int(target_calories)} kcal", delta=f"{int(total_cal - target_calories)} kcal")
-    c2.metric("Protein", f"{int(total_p)}/{int(target_protein)} g")
-    c3.metric("Carbs", f"{int(total_c)}/{int(target_carbs)} g")
-    c4.metric("Fats", f"{int(total_f)}/{int(target_fats)} g")
-    c5.metric("Water", f"{water_glasses} Glasses", f"{water_glasses * 250} ml")
+    # Fully Responsive Metric Cards HTML Grid (Fixes Text Truncation completely)
+    st.markdown(f"""
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+        <div style="flex: 1 1 180px; background: {card_bg}; border: 1px solid {card_border}; padding: 14px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <div style="font-size: 0.85rem; color: {sub_text_color}; font-weight: 600;">Calories</div>
+            <div style="font-size: 1.15rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_cal)} / {int(target_calories)} kcal</div>
+            <div style="font-size: 0.75rem; color: {'#22c55e' if total_cal <= target_calories else '#ef4444'}; font-weight: 600; margin-top: 2px;">
+                {'↑' if total_cal > target_calories else '↓'} {abs(int(total_cal - target_calories))} kcal
+            </div>
+        </div>
+        <div style="flex: 1 1 180px; background: {card_bg}; border: 1px solid {card_border}; padding: 14px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <div style="font-size: 0.85rem; color: {sub_text_color}; font-weight: 600;">Protein</div>
+            <div style="font-size: 1.15rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_p)} / {int(target_protein)} g</div>
+        </div>
+        <div style="flex: 1 1 180px; background: {card_bg}; border: 1px solid {card_border}; padding: 14px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <div style="font-size: 0.85rem; color: {sub_text_color}; font-weight: 600;">Carbs</div>
+            <div style="font-size: 1.15rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_c)} / {int(target_carbs)} g</div>
+        </div>
+        <div style="flex: 1 1 180px; background: {card_bg}; border: 1px solid {card_border}; padding: 14px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <div style="font-size: 0.85rem; color: {sub_text_color}; font-weight: 600;">Fats</div>
+            <div style="font-size: 1.15rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{int(total_f)} / {int(target_fats)} g</div>
+        </div>
+        <div style="flex: 1 1 180px; background: {card_bg}; border: 1px solid {card_border}; padding: 14px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <div style="font-size: 0.85rem; color: {sub_text_color}; font-weight: 600;">Water</div>
+            <div style="font-size: 1.15rem; font-weight: 800; color: {accent_color}; margin-top: 4px;">{water_glasses} Glasses</div>
+            <div style="font-size: 0.75rem; color: #22c55e; font-weight: 600; margin-top: 2px;">{water_glasses * 250} ml</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
     st.markdown("---")
 
