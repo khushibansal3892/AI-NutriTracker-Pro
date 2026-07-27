@@ -16,12 +16,12 @@ st.set_page_config(page_title=config.PAGE_TITLE, page_icon=config.PAGE_ICON, lay
 
 bg_image_url = "https://images.unsplash.com/photo-1556386734-4227a180d19e?q=80&w=405&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
 
-# Vibrant High-Contrast Multi-Color Theme (Neon Green, Hot Pink, Bright Cyan)
+# Universal High-Contrast Theme (Works on all devices/browsers)
 st.markdown(f"""
 <style>
-    /* Full Page Background with Deep Overlay */
+    /* Full Page Background with High Contrast Dark Overlay */
     .stApp {{
-        background-image: linear-gradient(rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.92)), url("{bg_image_url}");
+        background-image: linear-gradient(rgba(15, 23, 42, 0.90), rgba(15, 23, 42, 0.90)), url("{bg_image_url}");
         background-size: cover;
         background-position: center;
         background-attachment: fixed;
@@ -31,55 +31,44 @@ st.markdown(f"""
     /* Sidebar Styling */
     section[data-testid="stSidebar"] {{
         background-color: #1e293b !important;
-        border-right: 2px solid #334155 !important;
+        border-right: 1px solid #334155 !important;
     }}
     section[data-testid="stSidebar"] * {{
         color: #f8fafc !important;
     }}
-    section[data-testid="stSidebar"] h1, section[data-testid="stSidebar"] h2, section[data-testid="stSidebar"] h3 {{
-        color: #f472b6 !important; /* Hot Pink for Sidebar Headers */
-    }}
     
-    /* Input Fields & Textareas */
+    /* Form Inputs, Dropdowns, and Textareas */
     div[data-baseweb="input"], div[data-baseweb="input"] > div, input, textarea, div[data-baseweb="select"] {{
         background-color: #0f172a !important;
         color: #f8fafc !important;
-        border: 1.5px solid #475569 !important;
+        border: 1px solid #475569 !important;
         border-radius: 8px !important;
     }}
     
-    /* Headers with Vibrant Color Coding */
-    h1 {{
-        color: #38bdf8 !important; /* Bright Cyan */
-        font-weight: 800 !important;
+    /* Typography Overrides */
+    p, h1, h2, h3, h4, span, label, div {{
+        color: #f8fafc !important;
     }}
-    h2, h3 {{
-        color: #f472b6 !important; /* Hot Pink */
-        font-weight: 700 !important;
-    }}
-    
     .stCaption p {{
-        color: #4ade80 !important; /* Neon Green */
-        font-weight: 600 !important;
+        color: #cbd5e1 !important;
+        font-weight: 500 !important;
     }}
     
     /* Tabs Navigation */
     button[data-baseweb="tab"] p {{
-        color: #cbd5e1 !important;
-        font-weight: 700 !important;
-        font-size: 1rem !important;
+        color: #94a3b8 !important;
+        font-weight: 600 !important;
+        font-size: 0.95rem !important;
     }}
     button[aria-selected="true"] p {{
-        color: #4ade80 !important; /* Neon Green Active Tab */
-        font-weight: 800 !important;
+        color: #38bdf8 !important;
+        font-weight: 700 !important;
     }}
     
     /* Action Buttons */
     div.stButton > button {{
         border-radius: 8px;
-        font-weight: 700;
-        background-color: #0284c7;
-        color: #ffffff !important;
+        font-weight: 600;
     }}
 </style>
 """, unsafe_allow_html=True)
@@ -163,32 +152,32 @@ else:
     total_c = logs_df['carbs'].sum() if not logs_df.empty else 0
     total_f = logs_df['fats'].sum() if not logs_df.empty else 0
 
-    # Colorful Cards (Pink, Green, Cyan, Red)
+    # High-Visibility Responsive Cards
     st.markdown(f"""
     <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
-        <div style="flex: 1 1 180px; background: rgba(30, 41, 59, 0.95); border: 1.5px solid #f472b6; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);">
-            <div style="font-size: 0.90rem; color: #f472b6 !important; font-weight: 800;">🔥 Calories</div>
-            <div style="font-size: 1.25rem; font-weight: 800; color: #ffffff !important; margin-top: 4px;">{int(total_cal)} / {int(target_calories)} kcal</div>
-            <div style="font-size: 0.85rem; color: {'#4ade80' if total_cal <= target_calories else '#f87171'} !important; font-weight: 700; margin-top: 4px;">
+        <div style="flex: 1 1 180px; background: rgba(30, 41, 59, 0.92); border: 1px solid #334155; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);">
+            <div style="font-size: 0.88rem; color: #cbd5e1 !important; font-weight: 700;">Calories</div>
+            <div style="font-size: 1.20rem; font-weight: 800; color: #38bdf8 !important; margin-top: 4px;">{int(total_cal)} / {int(target_calories)} kcal</div>
+            <div style="font-size: 0.80rem; color: {'#4ade80' if total_cal <= target_calories else '#f87171'} !important; font-weight: 700; margin-top: 4px;">
                 {'↑' if total_cal > target_calories else '↓'} {abs(int(total_cal - target_calories))} kcal
             </div>
         </div>
-        <div style="flex: 1 1 180px; background: rgba(30, 41, 59, 0.95); border: 1.5px solid #38bdf8; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);">
-            <div style="font-size: 0.90rem; color: #38bdf8 !important; font-weight: 800;">🥩 Protein</div>
-            <div style="font-size: 1.25rem; font-weight: 800; color: #ffffff !important; margin-top: 4px;">{int(total_p)} / {int(target_protein)} g</div>
+        <div style="flex: 1 1 180px; background: rgba(30, 41, 59, 0.92); border: 1px solid #334155; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);">
+            <div style="font-size: 0.88rem; color: #cbd5e1 !important; font-weight: 700;">Protein</div>
+            <div style="font-size: 1.20rem; font-weight: 800; color: #38bdf8 !important; margin-top: 4px;">{int(total_p)} / {int(target_protein)} g</div>
         </div>
-        <div style="flex: 1 1 180px; background: rgba(30, 41, 59, 0.95); border: 1.5px solid #facc15; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);">
-            <div style="font-size: 0.90rem; color: #facc15 !important; font-weight: 800;">🍞 Carbs</div>
-            <div style="font-size: 1.25rem; font-weight: 800; color: #ffffff !important; margin-top: 4px;">{int(total_c)} / {int(target_carbs)} g</div>
+        <div style="flex: 1 1 180px; background: rgba(30, 41, 59, 0.92); border: 1px solid #334155; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);">
+            <div style="font-size: 0.88rem; color: #cbd5e1 !important; font-weight: 700;">Carbs</div>
+            <div style="font-size: 1.20rem; font-weight: 800; color: #38bdf8 !important; margin-top: 4px;">{int(total_c)} / {int(target_carbs)} g</div>
         </div>
-        <div style="flex: 1 1 180px; background: rgba(30, 41, 59, 0.95); border: 1.5px solid #fb7185; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);">
-            <div style="font-size: 0.90rem; color: #fb7185 !important; font-weight: 800;">🥑 Fats</div>
-            <div style="font-size: 1.25rem; font-weight: 800; color: #ffffff !important; margin-top: 4px;">{int(total_f)} / {int(target_fats)} g</div>
+        <div style="flex: 1 1 180px; background: rgba(30, 41, 59, 0.92); border: 1px solid #334155; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);">
+            <div style="font-size: 0.88rem; color: #cbd5e1 !important; font-weight: 700;">Fats</div>
+            <div style="font-size: 1.20rem; font-weight: 800; color: #38bdf8 !important; margin-top: 4px;">{int(total_f)} / {int(target_fats)} g</div>
         </div>
-        <div style="flex: 1 1 180px; background: rgba(30, 41, 59, 0.95); border: 1.5px solid #4ade80; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);">
-            <div style="font-size: 0.90rem; color: #4ade80 !important; font-weight: 800;">💧 Water</div>
-            <div style="font-size: 1.25rem; font-weight: 800; color: #ffffff !important; margin-top: 4px;">{water_glasses} Glasses</div>
-            <div style="font-size: 0.85rem; color: #4ade80 !important; font-weight: 700; margin-top: 4px;">{water_glasses * 250} ml</div>
+        <div style="flex: 1 1 180px; background: rgba(30, 41, 59, 0.92); border: 1px solid #334155; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);">
+            <div style="font-size: 0.88rem; color: #cbd5e1 !important; font-weight: 700;">Water</div>
+            <div style="font-size: 1.20rem; font-weight: 800; color: #38bdf8 !important; margin-top: 4px;">{water_glasses} Glasses</div>
+            <div style="font-size: 0.80rem; color: #4ade80 !important; font-weight: 700; margin-top: 4px;">{water_glasses * 250} ml</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
