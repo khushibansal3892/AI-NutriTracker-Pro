@@ -1,334 +1,272 @@
 import streamlit as st
-import datetime
 import pandas as pd
 import plotly.express as px
+from datetime import date
+
 import config
 import database as db
-import groq_helper as groq
 import utils
+import groq_helper as ai
 
-# Page Config
-st.set_page_config(
-    page_title=config.PAGE_TITLE,
-    page_icon=config.PAGE_ICON,
-    layout="wide"
-)
-
-# Initialize Database
+# Init Database
 db.init_db()
 
-# --- LIGHT BACKGROUND IMAGE & GLASSMORPHISM CUSTOM CSS ---
-st.markdown("""
+# Streamlit Page Config
+st.set_page_config(page_title=config.PAGE_TITLE, page_icon=config.PAGE_ICON, layout="wide")
+
+# Custom Styling with Darkened/Lightened Background Overlay for High Text Readability
+bg_image_url = "https://images.unsplash.com/photo-1556386734-4227a180d19e?q=80&w=405&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+
+st.markdown(f"""
 <style>
-    /* Full Page Light Background Image */
-    .stApp { 
-        background: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), 
-                    url('https://images.unsplash.com/photo-1540420773420-3366772f4999?q=80&w=1920&auto=format&fit=crop') no-repeat center center fixed !important; 
-        background-size: cover !important;
-        color: #0f172a !important; 
-    }
-    
-    /* Sidebar Styling */
-    section[data-testid="stSidebar"] { 
-        background-color: rgba(255, 255, 255, 0.9) !important; 
-        backdrop-filter: blur(10px) !important;
-        border-right: 1px solid #cbd5e1 !important; 
-    }
-    
-    /* Inputs, Textareas, Selectboxes */
-    div[data-baseweb="input"] > div, 
-    div[data-baseweb="base-input"],
-    div[data-baseweb="select"] > div,
-    input, textarea { 
-        background-color: #ffffff !important; 
-        color: #0f172a !important; 
-        border: 1px solid #cbd5e1 !important; 
-        border-radius: 8px !important; 
-    }
-
-    /* Input Placeholders */
-    input::placeholder, textarea::placeholder {
-        color: #64748b !important;
-    }
-    
-    /* Text Labels, Headings & Radio Option Titles */
-    div[data-testid="stRadio"] label p,
-    div[data-testid="stRadio"] label span,
-    label, p, h1, h2, h3, h4, span, .stCaption { 
-        color: #0f172a !important; 
-    }
-
-    div[data-testid="stRadio"] label p {
-        font-weight: 700 !important;
-    }
-    
-    /* Metric Cards Glass effect */
-    div[data-testid="stMetric"] { 
-        background: rgba(255, 255, 255, 0.85) !important; 
-        backdrop-filter: blur(12px) !important;
-        border: 1px solid #cbd5e1 !important; 
-        padding: 14px !important; 
-        border-radius: 12px !important; 
-        box-shadow: 0 4px 6px rgba(0,0,0,0.05) !important;
-    }
-    
-    /* Metric Card Text */
-    div[data-testid="stMetricLabel"] * { 
-        color: #334155 !important; 
-        font-weight: 700 !important; 
-    }
-    div[data-testid="stMetricValue"] * { 
-        color: #0284c7 !important; 
-        font-weight: 800 !important; 
-    }
-
-    /* Navigation Tabs */
-    button[data-baseweb="tab"] { 
-        color: #475569 !important; 
-        font-weight: 700 !important; 
-    }
-    button[aria-selected="true"] { 
-        color: #0284c7 !important; 
-        border-bottom: 2px solid #0284c7 !important; 
-    }
-
-    /* Dataframe Table Background Fix */
-    div[data-testid="stDataFrame"] {
-        background-color: #ffffff !important;
-        border-radius: 8px !important;
-        border: 1px solid #cbd5e1 !important;
-    }
+    .stApp {{
+        background-image: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)), url("{bg_image_url}");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: #f8fafc;
+    }}
+    section[data-testid="stSidebar"] {{
+        background-color: rgba(30, 41, 59, 0.90) !important;
+        border-right: 1px solid #334155;
+    }}
+    div[data-testid="stMetric"] {{
+        background: rgba(30, 41, 59, 0.85);
+        border: 1px solid #334155;
+        padding: 12px;
+        border-radius: 12px;
+        backdrop-filter: blur(4px);
+    }}
+    div[data-testid="stMetricLabel"] {{
+        font-size: 0.85rem !important;
+        color: #cbd5e1 !important;
+        font-weight: 600;
+    }}
+    div[data-testid="stMetricValue"] {{
+        font-size: 1.15rem !important;
+        font-weight: 700;
+        color: #38bdf8 !important;
+    }}
+    div[data-testid="stMetricDelta"] {{
+        font-size: 0.75rem !important;
+    }}
+    button[data-baseweb="tab"] {{
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #cbd5e1;
+    }}
+    button[aria-selected="true"] {{
+        color: #38bdf8 !important;
+        border-bottom: 2px solid #38bdf8 !important;
+    }}
+    div.stButton > button {{
+        border-radius: 8px;
+        font-weight: 600;
+    }}
 </style>
 """, unsafe_allow_html=True)
 
 # Session State Initialization
-if "logged_in" not in st.session_state:
-    st.session_state.logged_in = False
 if "user_id" not in st.session_state:
     st.session_state.user_id = None
 if "username" not in st.session_state:
     st.session_state.username = None
 
-# --- AUTHENTICATION SECTION ---
-if not st.session_state.logged_in:
-    st.title(f"{config.PAGE_ICON} {config.PAGE_TITLE}")
-    auth_mode = st.radio("Choose Action", ["Login", "Sign Up"], horizontal=True)
+# AUTHENTICATION PAGE
+if st.session_state.user_id is None:
+    st.title(f"{config.PAGE_ICON} Welcome to {config.PAGE_TITLE}")
+    st.caption("Please Login or Sign Up to access your personal nutrition dashboard.")
     
-    col1, col2 = st.columns([1, 2])
-    with col1:
-        username = st.text_input("Username")
-        password = st.text_input("Password", type="password")
+    auth_tab1, auth_tab2 = st.tabs(["🔐 Login", "📝 Sign Up"])
+    
+    with auth_tab1:
+        st.subheader("Login to Your Account")
+        login_user_input = st.text_input("Username", key="l_user")
+        login_pass_input = st.text_input("Password", type="password", key="l_pass")
         
-        if auth_mode == "Login":
-            if st.button("Login", type="primary"):
-                user = db.login_user(username, password)
-                if user:
-                    st.session_state.logged_in = True
-                    st.session_state.user_id = user[0]
-                    st.session_state.username = user[1]
-                    st.success("Logged in successfully!")
-                    st.rerun()
+        if st.button("Login", type="primary"):
+            user = db.login_user(login_user_input, login_pass_input)
+            if user:
+                st.session_state.user_id = user[0]
+                st.session_state.username = user[1]
+                st.success(f"Welcome back, {user[1]}!")
+                st.rerun()
+            else:
+                st.error("Invalid Username or Password!")
+                
+    with auth_tab2:
+        st.subheader("Create a New Account")
+        reg_user_input = st.text_input("Choose Username", key="r_user")
+        reg_pass_input = st.text_input("Choose Password", type="password", key="r_pass")
+        
+        if st.button("Sign Up"):
+            if reg_user_input and reg_pass_input:
+                if db.register_user(reg_user_input, reg_pass_input):
+                    st.success("Account created successfully! Please switch to Login tab.")
                 else:
-                    st.error("Invalid Username or Password")
-        else:
-            if st.button("Sign Up", type="primary"):
-                if username and password:
-                    if db.register_user(username, password):
-                        st.success("Account created successfully! Please Login.")
-                    else:
-                        st.error("Username already exists.")
-                else:
-                    st.warning("Please fill in all fields.")
-    st.stop()
+                    st.error("Username already exists! Choose another one.")
+            else:
+                st.warning("Please fill in both fields.")
 
-# --- MAIN DASHBOARD (LOGGED IN) ---
-
-# Sidebar
-with st.sidebar:
-    st.subheader(f"👤 Hi, {st.session_state.username}!")
-    if st.button("Logout"):
-        st.session_state.logged_in = False
+# MAIN DASHBOARD
+else:
+    st.sidebar.title(f"👤 Hi, {st.session_state.username}!")
+    if st.sidebar.button("🚪 Logout", type="secondary"):
         st.session_state.user_id = None
         st.session_state.username = None
         st.rerun()
         
-    st.divider()
-    selected_date = st.date_input("Select Date", datetime.date.today())
+    st.sidebar.markdown("---")
+    st.sidebar.subheader("🎯 Daily Targets")
     
-    st.divider()
-    st.subheader("🎯 Daily Targets")
-    
-    # Fetch User Targets
+    # Load user specific targets from DB
     u_cal, u_prot, u_carb, u_fat = db.get_user_targets(st.session_state.user_id)
-    
-    t_cal = st.number_input("Calories Target (kcal)", value=float(u_cal), step=50.0)
-    t_prot = st.number_input("Protein Target (g)", value=float(u_prot), step=5.0)
-    t_carb = st.number_input("Carbs Target (g)", value=float(u_carb), step=5.0)
-    t_fat = st.number_input("Fats Target (g)", value=float(u_fat), step=5.0)
-    
-    if st.button("Save Targets"):
-        db.update_user_targets(st.session_state.user_id, t_cal, t_prot, t_carb, t_fat)
-        st.success("Targets updated!")
-        st.rerun()
 
-# Main Screen Data
-date_str = selected_date.strftime("%Y-%m-%d")
-logs_df = db.get_logs_by_date(st.session_state.user_id, date_str)
-water_glasses = db.get_water(st.session_state.user_id, date_str)
+    target_calories = st.sidebar.number_input("Calories Target (kcal)", value=float(u_cal), step=50.0)
+    target_protein = st.sidebar.number_input("Protein Target (g)", value=float(u_prot), step=5.0)
+    target_carbs = st.sidebar.number_input("Carbs Target (g)", value=float(u_carb), step=5.0)
+    target_fats = st.sidebar.number_input("Fats Target (g)", value=float(u_fat), step=5.0)
 
-# Calculate Totals
-tot_cal = logs_df["calories"].sum() if not logs_df.empty else 0
-tot_prot = logs_df["protein"].sum() if not logs_df.empty else 0
-tot_carb = logs_df["carbs"].sum() if not logs_df.empty else 0
-tot_fat = logs_df["fats"].sum() if not logs_df.empty else 0
+    # Save target changes to database automatically
+    if (target_calories != u_cal or target_protein != u_prot or target_carbs != u_carb or target_fats != u_fat):
+        db.update_user_targets(st.session_state.user_id, target_calories, target_protein, target_carbs, target_fats)
 
-st.title(f"{config.PAGE_ICON} NutriTracker Dashboard")
-st.caption(f"Tracking metrics for **{st.session_state.username}** on **{date_str}**")
+    selected_date = st.sidebar.date_input("Select Date", value=date.today()).strftime("%Y-%m-%d")
 
-# Top Metrics Row
-m1, m2, m3, m4, m5 = st.columns(5)
-m1.metric("Calories", f"{int(tot_cal)}/{int(t_cal)} kcal", delta=f"{int(tot_cal - t_cal)} kcal", delta_color="inverse")
-m2.metric("Protein", f"{int(tot_prot)}/{int(t_prot)} g", delta=f"{int(tot_prot - t_prot)} g")
-m3.metric("Carbs", f"{int(tot_carb)}/{int(t_carb)} g", delta=f"{int(tot_carb - t_carb)} g")
-m4.metric("Fats", f"{int(tot_fat)}/{int(t_fat)} g", delta=f"{int(tot_fat - t_fat)} g")
-m5.metric("Water", f"{water_glasses} Glasses", delta=f"{water_glasses * 250} ml")
+    st.title("🥗 NutriTracker Dashboard")
+    st.caption(f"Tracking metrics for *{st.session_state.username}* on *{selected_date}*")
 
-st.divider()
+    # Fetch User Data
+    logs_df = db.get_logs_by_date(st.session_state.user_id, selected_date)
+    water_glasses = db.get_water(st.session_state.user_id, selected_date)
 
-# Navigation Tabs
-tab1, tab2, tab3, tab4 = st.tabs(["➕ Log Food & Water", "📊 Analytics & Charts", "📄 PDF Export", "🤖 AI Nutritionist"])
+    total_cal = logs_df['calories'].sum() if not logs_df.empty else 0
+    total_p = logs_df['protein'].sum() if not logs_df.empty else 0
+    total_c = logs_df['carbs'].sum() if not logs_df.empty else 0
+    total_f = logs_df['fats'].sum() if not logs_df.empty else 0
 
-# TAB 1: Log Food & Water
-with tab1:
-    col_food, col_water = st.columns([2, 1])
-    
-    with col_food:
-        st.subheader("Food Intake Entry")
-        log_method = st.radio("Logging Method:", ["💬 Text Description (AI)", "📝 Manual Entry"], horizontal=True)
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("Calories", f"{int(total_cal)}/{int(target_calories)} kcal", delta=f"{int(total_cal - target_calories)} kcal")
+    c2.metric("Protein", f"{int(total_p)}/{int(target_protein)} g")
+    c3.metric("Carbs", f"{int(total_c)}/{int(target_carbs)} g")
+    c4.metric("Fats", f"{int(total_f)}/{int(target_fats)} g")
+    c5.metric("Water", f"{water_glasses} Glasses", f"{water_glasses * 250} ml")
+
+    st.markdown("---")
+
+    tab1, tab2, tab3, tab4 = st.tabs(["➕ Log Food & Water", "📊 Analytics & Charts", "📄 PDF Export", "🤖 AI Nutritionist"])
+
+    # TAB 1: LOG FOOD & WATER
+    with tab1:
+        col_left, col_right = st.columns([2, 1])
         
-        if log_method == "💬 Text Description (AI)":
-            meal_desc = st.text_area("Describe your meal:", placeholder="e.g., 2 egg omelette with 2 brown bread slices")
-            meal_type = st.selectbox("Meal Type", ["Breakfast", "Lunch", "Dinner", "Snack"])
+        with col_left:
+            st.subheader("Food Intake Entry")
+            method = st.radio("Logging Method:", ["💬 Text Description (AI)", "✍️ Manual Entry"], horizontal=True)
             
-            if st.button("Extract & Log Nutrients", type="primary"):
-                if meal_desc:
-                    with st.spinner("AI analyzing your meal..."):
-                        parsed = groq.extract_macros_from_text(meal_desc)
-                        if parsed:
-                            db.add_food_log(
-                                st.session_state.user_id, date_str,
-                                parsed.get("food_name", meal_desc),
-                                parsed.get("calories", 0),
-                                parsed.get("protein", 0),
-                                parsed.get("carbs", 0),
-                                parsed.get("fats", 0),
-                                meal_type
-                            )
-                            st.success(f"Logged: {parsed.get('food_name')} ({parsed.get('calories')} kcal)")
-                            st.rerun()
-                        else:
-                            st.error("Could not parse meal. Please try again or use manual entry.")
-        else:
-            with st.form("manual_log"):
-                fname = st.text_input("Food Name")
-                fcal = st.number_input("Calories (kcal)", min_value=0.0)
-                fprot = st.number_input("Protein (g)", min_value=0.0)
-                fcarb = st.number_input("Carbs (g)", min_value=0.0)
-                ffat = st.number_input("Fats (g)", min_value=0.0)
-                fmtype = st.selectbox("Meal Type", ["Breakfast", "Lunch", "Dinner", "Snack"])
-                submit = st.form_submit_button("Add Log")
+            if method == "💬 Text Description (AI)":
+                query = st.text_input("Describe your meal:", placeholder="e.g., 2 egg omelette with 2 brown bread slices")
+                meal_type = st.selectbox("Meal Type", ["Breakfast", "Lunch", "Dinner", "Snack"], key="txt_meal")
                 
-                if submit and fname:
-                    db.add_food_log(st.session_state.user_id, date_str, fname, fcal, fprot, fcarb, ffat, fmtype)
-                    st.success("Food logged successfully!")
-                    st.rerun()
+                if st.button("Analyze Text & Add", type="primary"):
+                    if query:
+                        with st.spinner("AI calculating macros..."):
+                            ai_res = ai.query_groq_text(query)
+                            db.add_food_log(st.session_state.user_id, selected_date, ai_res.get("food_name", query),
+                                            ai_res.get("calories", 0), ai_res.get("protein", 0), ai_res.get("carbs", 0), ai_res.get("fats", 0), meal_type)
+                            st.success(f"Added '{ai_res.get('food_name', query)}'!")
+                            st.rerun()
+                    else:
+                        st.warning("Please enter a meal description.")
 
-    with col_water:
-        st.subheader("💧 Water Tracker")
-        st.info("Goal: 8-10 Glasses (2-2.5L)")
-        w_col1, w_col2 = st.columns(2)
-        with w_col1:
-            if st.button("➕ Add Glass"):
-                db.update_water(st.session_state.user_id, date_str, water_glasses + 1)
-                st.rerun()
-        with w_col2:
-            if st.button("➖ Remove Glass") and water_glasses > 0:
-                db.update_water(st.session_state.user_id, date_str, water_glasses - 1)
-                st.rerun()
+            else:
+                ca, cb = st.columns(2)
+                fname = ca.text_input("Food Item Name")
+                mtype = ca.selectbox("Meal Type", ["Breakfast", "Lunch", "Dinner", "Snack"], key="man_meal")
+                cal = cb.number_input("Calories (kcal)", min_value=0.0, value=200.0)
+                prot = cb.number_input("Protein (g)", min_value=0.0, value=10.0)
+                carb = ca.number_input("Carbs (g)", min_value=0.0, value=25.0)
+                fat = cb.number_input("Fats (g)", min_value=0.0, value=5.0)
+                
+                if st.button("Save Entry", type="primary"):
+                    if fname:
+                        db.add_food_log(st.session_state.user_id, selected_date, fname, cal, prot, carb, fat, mtype)
+                        st.success(f"Saved {fname}!")
+                        st.rerun()
 
-    st.divider()
-    st.subheader("📋 Today's Food Log")
-    if not logs_df.empty:
-        display_df = logs_df[["id", "meal_type", "food_name", "calories", "protein", "carbs", "fats"]].copy()
-        st.dataframe(display_df, use_container_width=True)
-        
-        del_id = st.number_input("Enter Log ID to delete:", min_value=1, step=1)
-        if st.button("Delete Log"):
-            db.delete_log(del_id)
-            st.success("Log deleted!")
-            st.rerun()
-    else:
-        st.info("No meals logged for this date yet.")
-
-# TAB 2: Analytics & Charts
-with tab2:
-    st.subheader("Nutrient Breakdown")
-    if not logs_df.empty:
-        c1, c2 = st.columns(2)
-        with c1:
-            fig_macro = px.pie(
-                names=["Protein", "Carbs", "Fats"],
-                values=[tot_prot, tot_carb, tot_fat],
-                title="Macro Distribution (Grams)",
-                color_discrete_sequence=["#0284c7", "#f59e0b", "#ef4444"]
-            )
-            st.plotly_chart(fig_macro, use_container_width=True)
+        with col_right:
+            st.subheader("💧 Water Tracker")
+            st.info("Goal: 8-10 Glasses (2-2.5L)")
+            w_col1, w_col2 = st.columns(2)
             
-        with c2:
-            fig_meal = px.bar(
-                logs_df, x="meal_type", y="calories", color="meal_type",
-                title="Calories by Meal Type",
-                color_discrete_sequence=px.colors.qualitative.Set2
-            )
-            st.plotly_chart(fig_meal, use_container_width=True)
-    else:
-        st.info("Log some meals to view analytics.")
+            if w_col1.button("➕ Add Glass"):
+                db.update_water(st.session_state.user_id, selected_date, water_glasses + 1)
+                st.rerun()
+                
+            if w_col2.button("➖ Remove Glass"):
+                if water_glasses > 0:
+                    db.update_water(st.session_state.user_id, selected_date, water_glasses - 1)
+                    st.rerun()
+                    
+            st.progress(min(water_glasses / 10.0, 1.0))
 
-# TAB 3: PDF Export
-with tab3:
-    st.subheader("Export Daily Report")
-    if st.button("Generate PDF Report"):
-        try:
-            pdf_bytes = utils.generate_pdf_report(
-                st.session_state.username, 
-                date_str, 
-                logs_df,
-                tot_cal,
-                tot_prot,
-                tot_carb,
-                tot_fat,
-                water_glasses,
-                t_cal,
-                t_prot,
-                t_carb,
-                t_fat
-            )
+    # TAB 2: ANALYTICS & CHARTS
+    with tab2:
+        st.subheader(f"Nutrition Breakdown ({selected_date})")
+        
+        if not logs_df.empty:
+            col_p1, col_p2 = st.columns(2)
+            
+            with col_p1:
+                macro_data = pd.DataFrame({
+                    "Macro": ["Protein", "Carbs", "Fats"],
+                    "Grams": [total_p, total_c, total_f]
+                })
+                fig_pie = px.pie(macro_data, values="Grams", names="Macro", title="Macro Ratio (Grams)",
+                                 color="Macro", color_discrete_map={"Protein": "#38bdf8", "Carbs": "#facc15", "Fats": "#fb7185"})
+                fig_pie.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', font_color='#f8fafc')
+                st.plotly_chart(fig_pie, use_container_width=True)
+                
+            with col_p2:
+                meal_summary = logs_df.groupby("meal_type")["calories"].sum().reset_index()
+                fig_bar = px.bar(meal_summary, x="meal_type", y="calories", title="Calories per Meal", color="meal_type")
+                fig_bar.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', font_color='#f8fafc')
+                st.plotly_chart(fig_bar, use_container_width=True)
+                
+            st.subheader("Logged Items List")
+            for idx, row in logs_df.iterrows():
+                l1, l2, l3 = st.columns([3, 4, 1])
+                l1.write(f"*{row['food_name']}* ({row['meal_type']})")
+                l2.write(f"🔥 {row['calories']} kcal | 🥩 P: {row['protein']}g | 🍞 C: {row['carbs']}g | 🥑 F: {row['fats']}g")
+                if l3.button("🗑️", key=f"del_{row['id']}"):
+                    db.delete_log(row['id'])
+                    st.rerun()
+        else:
+            st.info("No items logged for this date yet!")
+
+    # TAB 3: PDF EXPORT
+    with tab3:
+        st.subheader("📄 Export Daily Summary")
+        
+        if not logs_df.empty:
+            pdf_bytes = utils.generate_pdf_report(st.session_state.username, selected_date, logs_df, total_cal, total_p, total_c, total_f, water_glasses)
             st.download_button(
-                label="📥 Download PDF",
+                label="📥 Download Daily PDF Report",
                 data=pdf_bytes,
-                file_name=f"NutriTracker_Report_{date_str}.pdf",
+                file_name=f"NutriTracker_{st.session_state.username}_{selected_date}.pdf",
                 mime="application/pdf"
             )
-        except Exception as e:
-            st.error(f"Error generating PDF: {e}")
+        else:
+            st.info("Add food logs first to download a PDF report.")
 
-# TAB 4: AI Nutritionist
-with tab4:
-    st.subheader("🤖 Ask Your AI Nutritionist")
-    user_query = st.text_input("Ask a question about your diet, goals, or recommendations:")
-    if st.button("Get AI Advice"):
-        if user_query:
-            context = f"User consumed {tot_cal} kcal, {tot_prot}g protein, {tot_carb}g carbs, {tot_fat}g fats today out of targets: {t_cal} kcal, {t_prot}g prot."
-            with st.spinner("Analyzing your metrics..."):
-                advice = groq.get_nutrition_advice(user_query, context)
-                st.markdown(advice)
+    # TAB 4: AI NUTRITIONIST
+    with tab4:
+        st.subheader("💬 Ask AI Nutritionist")
+        user_query = st.text_area("Ask for diet advice or medical recommendations:", placeholder="e.g., diet for hypothyroidism or high bp")
+        
+        if st.button("Ask AI", type="primary"):
+            with st.spinner("Preparing advice..."):
+                context_info = f"User: {st.session_state.username}. Daily Goal: {target_calories} kcal. Consumed Today: {total_cal} kcal, Protein: {total_p}g."
+                response_text = ai.query_groq_assistant(user_query, context_info)
+                st.markdown("### 🤖 Advice:")
+                st.write(response_text)
