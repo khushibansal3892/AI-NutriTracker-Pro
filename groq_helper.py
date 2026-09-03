@@ -3,6 +3,8 @@ import streamlit as st
 from groq import Groq
 from config import GROQ_API_KEY
 
+ACTIVE_MODEL = "openai/gpt-oss-120b"
+
 
 def is_api_key_valid():
     return bool(
@@ -39,7 +41,7 @@ def query_groq_text(prompt):
                     "content": f"Estimate nutritional content for: {prompt}",
                 },
             ],
-            model="llama-3.1-8b-instant",
+            model=ACTIVE_MODEL,
             response_format={"type": "json_object"},
         )
 
@@ -75,7 +77,7 @@ def query_groq_assistant(prompt, context_info):
                 {"role": "system", "content": system_instruction},
                 {"role": "user", "content": prompt},
             ],
-            model="llama-3.1-8b-instant",
+            model=ACTIVE_MODEL,
         )
         return chat_completion.choices[0].message.content
 
